@@ -1,11 +1,1808 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>公转和四季</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 地球的小秘密：自转与公转 ☀️</title>
+    <style>
+        :root {
+            --bg-color: #1a1c3b;
+            --panel-bg: #2d325a;
+            --text-main: #ffffff;
+            --text-sub: #aab2d5;
+            --sun-color: #ffcd3c;
+            --earth-ocean: #4DB8FF;
+            --earth-land: #68DB65;
+            --accent: #ff6b81;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 外层深空背景，确保横版容器居中 */
+        body {
+            background-color: #080914;
+            color: var(--text-main);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Nunito', 'Microsoft YaHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 核心横版 16:9 容器 */
+        .app-container {
+            width: 100vw;
+            max-width: 177.78vh;
+            /* 确保以高度为基准时也能保持 16:9 (100vh * 16/9) */
+            aspect-ratio: 16 / 9;
+            background-color: var(--bg-color);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: row;
+            /* 横向布局 */
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- 左侧：动画观测舱 --- */
+        .left-panel {
+            flex: 65%;
+            /* 占据 65% 宽度 */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1c3b 0%, #101124 100%);
+        }
+
+        header {
+            text-align: center;
+            padding: 3% 0 0 0;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: clamp(20px, 2.5vw, 32px);
+            color: var(--sun-color);
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--text-sub);
+            font-size: clamp(12px, 1.2vw, 16px);
+            opacity: 0.9;
+        }
+
+        #animation-container {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.5));
+        }
+
+        /* 动画设定 */
+        .sun-glow {
+            animation: pulse 3s infinite alternate ease-in-out;
+            transform-origin: 0 0;
+        }
+
+        .star {
+            animation: twinkle 2s infinite alternate ease-in-out;
+        }
+
+        .star:nth-child(odd) {
+            animation-duration: 3s;
+            animation-delay: 1s;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* 节气文字的平滑过渡效果 */
+        .term-label {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- 右侧：仪表盘控制台 --- */
+        .right-panel {
+            flex: 35%;
+            /* 占据 35% 宽度 */
+            background: var(--panel-bg);
+            border-left: 2px solid rgba(255, 255, 255, 0.05);
+            padding: 3%;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .info-cards {
+            display: flex;
+            flex-direction: column;
+            /* 垂直排列卡片 */
+            gap: 15px;
+            flex: 1;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .card h3 {
+            font-size: clamp(14px, 1.5vw, 18px);
+            color: var(--sun-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p {
+            font-size: clamp(12px, 1.2vw, 15px);
+            line-height: 1.6;
+            color: #ddd;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: row;
+            /* 改为横向排列 */
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .controls button {
+            flex: 1;
+            /* 让三个按钮均分一行空间 */
+            padding: 12px 5px;
+            /* 稍微减小内边距确保放得下 */
+            font-size: clamp(12px, 1vw, 14px);
+            /* 稍微调小字号防拥挤 */
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 50px;
+            font-size: clamp(14px, 1.2vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            font-family: inherit;
+            box-shadow: 0 4px 0 #cc455b;
+            text-align: center;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #cc455b;
+        }
+
+        button:hover {
+            background: #ff8093;
+        }
+
+        .btn-speed {
+            background: #4DB8FF;
+            box-shadow: 0 4px 0 #2b8ac4;
+        }
+
+        .btn-speed:active {
+            box-shadow: 0 0 0 #2b8ac4;
+        }
+
+        .btn-speed:hover {
+            background: #6bc3ff;
+        }
+
+        /* 慢速按钮样式 */
+        .btn-slow {
+            background: #9b59b6;
+            box-shadow: 0 4px 0 #8e44ad;
+        }
+
+        .btn-slow:active {
+            box-shadow: 0 0 0 #8e44ad;
+        }
+
+        .btn-slow:hover {
+            background: #af7ac5;
+        }
+
+        /* 模式切换按钮样式 */
+        .btn-mode {
+            background: #20bf6b;
+            box-shadow: 0 4px 0 #1b9c57;
+        }
+
+        .btn-mode:active {
+            box-shadow: 0 0 0 #1b9c57;
+        }
+
+        .btn-mode:hover {
+            background: #2fdd7e;
+        }
+
+        /* 第一人称视角切换按钮 */
+        .btn-view {
+            background: #e1b12c;
+            box-shadow: 0 4px 0 #c29824;
+        }
+
+        .btn-view:active {
+            box-shadow: 0 0 0 #c29824;
+        }
+
+        .btn-view:hover {
+            background: #fbcc47;
+        }
+
+        /* --- V10 新增样式：时间条 --- */
+        #time-slider-container {
+            width: 90%;
+            margin: 10px auto 20px auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 20;
+        }
+
+        #time-slider-container span {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffcd3c;
+            white-space: nowrap;
+        }
+
+        input[type=range] {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ff6b81;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px #ff6b81;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+        }
+
+        /* 第一人称全景遮罩层 */
+        #fps-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #0a0b1e 0%, #1a1c3b 60%, #4DB8FF 100%);
+            display: none;
+            /* 默认隐藏 */
+            flex-direction: column;
+            z-index: 25;
+            overflow: hidden;
+            border-radius: 20px 0 0 20px;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .fps-ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 25%;
+            background: linear-gradient(to bottom, #113a22 0%, #0a2113 100%);
+            border-top: 2px solid #20bf6b;
+            z-index: 2;
+        }
+
+        .fps-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+
+        /* 潮汐锁定卡片高亮连线闪烁效果 */
+        @keyframes flashTowers {
+
+            0%,
+            100% {
+                fill: #ff4757;
+            }
+
+            50% {
+                fill: #ffffff;
+            }
+        }
+
+        .tower-flash {
+            animation: flashTowers 0.2s infinite;
+        }
+
+        /* --- 新增：小人观测望远镜 HUD 样式 --- */
+        #telescope-hud {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            background: rgba(26, 28, 59, 0.85);
+            border: 2px solid var(--sun-color);
+            border-radius: 15px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            z-index: 20;
+            max-width: 300px;
+            backdrop-filter: blur(8px);
+            transition: transform 0.2s;
+        }
+
+        .hud-icon-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hud-text-col {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 900px) {
+            #telescope-hud {
+                bottom: 15px;
+                left: 15px;
+                transform: scale(0.85);
+                transform-origin: bottom left;
+                max-width: 250px;
+            }
+        }
+
+        /* 移动端竖屏优雅降级：如果是极窄屏幕，强制恢复上下排列 */
+        @media (max-aspect-ratio: 1/1) {
+            .app-container {
+                flex-direction: column;
+                aspect-ratio: auto;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .left-panel {
+                flex: 50%;
+            }
+
+            .right-panel {
+                flex: 50%;
+            }
+        }
+
+        /* 日食/月食通知 */
+        #eclipse-notification {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ff4757;
+            border-radius: 15px;
+            padding: 15px 25px;
+            z-index: 30;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px rgba(255, 71, 87, 0.6);
+            display: none;
+            pointer-events: none;
+        }
+
+        #eclipse-notification.show {
+            display: block;
+            animation: eclipsePulse 1.5s infinite;
+        }
+
+        @keyframes eclipsePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 60px rgba(255, 71, 87, 0.9);
+            }
+        }
+
+        /* --- 纬度选择器 --- */
+        #lat-selector {
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffcd3c;
+            border: 1px solid rgba(255, 205, 60, 0.4);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 8px;
+            outline: none;
+        }
+
+        #lat-selector option {
+            background: #1a1c3b;
+            color: #fff;
+        }
+
+        .fps-status-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 5px;
+            animation: tagPulse 1.5s infinite;
+        }
+
+        @keyframes tagPulse {
+
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* --- 圭表立竿见影 --- */
+        #fps-gnomon-svg {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 40%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* --- 关键点捕捉按钮栏 --- */
+        #flashpoint-bar {
+            width: 90%;
+            margin: 0 auto 10px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            z-index: 20;
+            flex-wrap: wrap;
+        }
+
+        .fp-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ddd;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+            box-shadow: none;
+        }
+
+        .fp-btn:hover {
+            background: rgba(255, 107, 129, 0.3);
+            border-color: #ff6b81;
+            color: #fff;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 107, 129, 0.4);
+        }
+
+        .fp-btn:active {
+            transform: scale(0.95);
+        }
+
+        .fp-btn.active {
+            background: rgba(255, 107, 129, 0.4);
+            border-color: #ff6b81;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 107, 129, 0.4);
+        }
+    </style>
 </head>
+
 <body>
-<p>正在加载...</p>
+
+    <!-- 16:9 横版应用容器 -->
+    <div class="app-container">
+
+        <!-- 左侧观测舱 -->
+        <div class="left-panel">
+            <header>
+                <h1 id="app-title">🌍 地球的小秘密：自转与公转 ☀️</h1>
+                <p class="subtitle" id="app-subtitle">看好啦！不管地球怎么跑，白色的倾斜地轴（倾角约 23.5°）永远指向同一个方向哦！</p>
+            </header>
+
+            <!-- 第一人称视角 Overlay (V10 新增，默认隐藏) -->
+            <div id="fps-view">
+                <svg id="fps-svg" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"
+                    style="position: absolute; top: 0; left: 0; z-index: 1;">
+                    <!-- 太阳将在这里绘制 -->
+                    <g id="fps-sun-grp">
+                        <circle id="fps-sun" cx="50%" cy="50%" r="60" fill="url(#sun-glow-grad)" />
+                        <circle id="fps-sun-core" cx="50%" cy="50%" r="30" fill="#ffcd3c" />
+                    </g>
+                    <!-- 月亮将在这里绘制 -->
+                    <g id="fps-moon-grp"></g>
+                </svg>
+                <div class="fps-info">
+                    <text fill="#fff" font-size="20" font-weight="bold" style="display:block; margin-bottom: 5px;">📍
+                        第一人称观测站 (<span id="fps-lat-label">北纬 40°</span>)</text>
+                    <text id="fps-date-text" fill="#aab2d5" font-size="16" style="display:block;"></text>
+                    <select id="lat-selector" onchange="onLatChange(this.value)">
+                        <option value="90">🧊 北极 (90°N)</option>
+                        <option value="66.5">❄️ 北极圈 (66.5°N)</option>
+                        <option value="40" selected>🏠 中国 (40°N)</option>
+                        <option value="23.5">🌴 北回归线 (23.5°N)</option>
+                        <option value="0">🌍 赤道 (0°)</option>
+                        <option value="-23.5">🌴 南回归线 (23.5°S)</option>
+                        <option value="-66.5">❄️ 南极圈 (66.5°S)</option>
+                        <option value="-90">🧊 南极 (90°S)</option>
+                    </select>
+                    <div id="fps-polar-status"></div>
+                </div>
+                <div class="fps-ground"></div>
+                <!-- 圭表立竿见影模拟 -->
+                <svg id="fps-gnomon-svg" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="0" y1="120" x2="300" y2="120" stroke="#20bf6b" stroke-width="1" opacity="0.3" />
+                    <line id="fps-pole" x1="150" y1="40" x2="150" y2="120" stroke="#FFD700" stroke-width="3"
+                        stroke-linecap="round" />
+                    <circle cx="150" cy="37" r="5" fill="#FFD700" />
+                    <line id="fps-shadow-line" x1="150" y1="120" x2="220" y2="120" stroke="rgba(0,0,0,0.5)"
+                        stroke-width="4" stroke-linecap="round" />
+                    <text id="fps-shadow-text" x="185" y="145" fill="#ffcd3c" font-size="14" text-anchor="middle"
+                        font-weight="bold">影长: 1.0倍</text>
+                    <path id="fps-alt-arc" d="" fill="none" stroke="#ff6b81" stroke-width="1.5"
+                        stroke-dasharray="3,2" />
+                    <text id="fps-alt-text" x="165" y="105" fill="#ff6b81" font-size="11" font-weight="bold"></text>
+                    <line id="fps-sun-ray" x1="250" y1="20" x2="150" y2="37" stroke="#ffcd3c" stroke-width="1"
+                        stroke-dasharray="4,3" opacity="0.6" />
+                </svg>
+            </div>
+
+            <div id="animation-container">
+                <!-- SVG 动画舞台 -->
+                <svg viewBox="-400 -250 800 500" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- 地球裁剪蒙版 -->
+                        <clipPath id="globe-clip">
+                            <circle cx="0" cy="0" r="30" />
+                        </clipPath>
+                        <!-- 新增：月球裁剪蒙版 -->
+                        <clipPath id="moon-clip">
+                            <circle cx="0" cy="0" r="8" />
+                        </clipPath>
+                        <!-- 太阳光晕渐变 -->
+                        <radialGradient id="sun-glow-grad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="rgba(255, 205, 60, 0.6)" />
+                            <stop offset="100%" stop-color="rgba(255, 205, 60, 0)" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- 背景星星 -->
+                    <g class="stars" fill="#fff">
+                        <circle cx="-350" cy="-200" r="2" class="star" />
+                        <circle cx="250" cy="-180" r="1.5" class="star" />
+                        <circle cx="-200" cy="150" r="2.5" class="star" />
+                        <circle cx="300" cy="200" r="1.5" class="star" />
+                        <circle cx="100" cy="-220" r="2" class="star" />
+                        <circle cx="-150" cy="-50" r="1" class="star" />
+                        <circle cx="350" cy="-50" r="2" class="star" />
+                    </g>
+
+                    <!-- 新增：十二星座背景图层 -->
+                    <g id="zodiac-group" opacity="0.15">
+                        <!-- 由JS动态生成，半径约 350 -->
+                    </g>
+
+                    <!-- 公转轨道 (虚线椭圆) -->
+                    <ellipse id="main-orbit" cx="0" cy="0" rx="280" ry="120" fill="none" stroke="rgba(255,255,255,0.2)"
+                        stroke-width="2" stroke-dasharray="6,6" />
+
+                    <!-- 动态生成的 24 节气轨道刻度 (由JS填充) -->
+                    <g id="solar-terms-track"></g>
+
+                    <!-- ☀️ 太阳宝宝：放在椭圆右侧焦点 -->
+                    <g id="sun-group" transform="translate(120, 0)">
+                        <!-- 直射光束 (默认隐藏) -->
+                        <polygon id="sun-beam" points="0,0 -400,-15 -400,15" fill="rgba(255, 205, 60, 0.4)"
+                            style="display:none; mix-blend-mode: screen;" />
+
+                        <!-- 光晕 -->
+                        <circle cx="0" cy="0" r="80" fill="url(#sun-glow-grad)" class="sun-glow" />
+                        <!-- 太阳本体 -->
+                        <circle cx="0" cy="0" r="45" fill="var(--sun-color)" />
+                        <!-- 太阳笑脸 -->
+                        <circle cx="-15" cy="-10" r="5" fill="#1a1c3b" />
+                        <circle cx="15" cy="-10" r="5" fill="#1a1c3b" />
+                        <path d="M -15 10 Q 0 25 15 10" fill="none" stroke="#1a1c3b" stroke-width="4"
+                            stroke-linecap="round" />
+                        <!-- 太阳光芒小刺 -->
+                        <g stroke="var(--sun-color)" stroke-width="4" stroke-linecap="round">
+                            <line x1="0" y1="-55" x2="0" y2="-65" />
+                            <line x1="0" y1="55" x2="0" y2="65" />
+                            <line x1="-55" y1="0" x2="-65" y2="0" />
+                            <line x1="55" y1="0" x2="65" y2="0" />
+                            <line x1="-39" y1="-39" x2="-46" y2="-46" />
+                            <line x1="39" y1="39" x2="46" y2="46" />
+                            <line x1="-39" y1="39" x2="-46" y2="46" />
+                            <line x1="39" y1="-39" x2="46" y2="-46" />
+                        </g>
+                    </g>
+
+                    <!-- 🌍 地球宝宝 -->
+                    <g id="earth-container">
+
+                        <!-- 新增：月球轨道与月球系统 -->
+                        <g id="moon-system">
+                            <!-- 月球公转轨道 -->
+                            <circle cx="0" cy="0" r="55" fill="none" stroke="rgba(255,255,255,0.15)"
+                                stroke-dasharray="2,2" />
+
+                            <!-- 潮汐锁定演示连线 (默认隐藏) -->
+                            <line id="tidal-link-line" x1="0" y1="0" x2="55" y2="0" stroke="#ff4757" stroke-width="2"
+                                stroke-dasharray="4,4" style="display:none; opacity:0.8;" />
+
+                            <!-- 月球定位容器 -->
+                            <g id="moon-body-container" transform="translate(55, 0)"
+                                style="transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                                <!-- 月球本体 -->
+                                <g clip-path="url(#moon-clip)">
+                                    <circle cx="0" cy="0" r="8" fill="#dcdde1" />
+                                    <!-- 陨石坑与红色信号塔 (固定在左侧，用于演示潮汐锁定) -->
+                                    <g id="moon-face">
+                                        <circle cx="-3" cy="-2" r="2" fill="#a4b0be" />
+                                        <circle cx="-4" cy="3" r="1.5" fill="#a4b0be" />
+                                        <circle cx="-1" cy="4" r="1" fill="#a4b0be" />
+                                        <!-- 红色的“地球观测站”，永远指着地球 -->
+                                        <rect id="moon-tower" x="-8" y="-1.5" width="3" height="3" fill="#ff4757" />
+                                        <line x1="-8" y1="0" x2="-10" y2="0" stroke="#ff4757" stroke-width="1" />
+                                    </g>
+                                </g>
+                                <!-- 月球的黑夜阴影 -->
+                                <g clip-path="url(#moon-clip)" id="moon-shadow-rotator">
+                                    <rect x="0" y="-10" width="10" height="20" fill="rgba(10, 20, 50, 0.7)" />
+                                </g>
+                            </g>
+                        </g>
+
+                        <!-- 黄道面垂直参考线与 23.5° 夹角标注 -->
+                        <line x1="0" y1="-65" x2="0" y2="65" stroke="rgba(255,255,255,0.15)" stroke-width="1"
+                            stroke-dasharray="2,4" />
+                        <path d="M 0 -45 A 45 45 0 0 1 18 -41" fill="none" stroke="#ffcd3c" stroke-width="1.5" />
+                        <text x="8" y="-50" fill="#ffcd3c" font-size="10" font-weight="bold">23.5°</text>
+
+                        <!-- 地轴核心组 -->
+                        <g transform="rotate(23.5)">
+                            <line x1="0" y1="-55" x2="0" y2="55" stroke="#ffffff" stroke-width="2"
+                                stroke-dasharray="3,3" />
+                            <!-- 将北极文字从 y="-60" 上移到了 y="-75" 避免与角度文字重叠 -->
+                            <text id="np-text" x="0" y="-75" fill="#fff" font-size="10" text-anchor="middle">北极</text>
+                            <text id="sp-text" x="0" y="68" fill="#fff" font-size="10" text-anchor="middle">南极</text>
+
+                            <!-- 地球本体 -->
+                            <g clip-path="url(#globe-clip)">
+                                <circle cx="0" cy="0" r="30" fill="var(--earth-ocean)" />
+
+                                <!-- 极圈标线 -->
+                                <line x1="-14" y1="-26" x2="14" y2="-26" stroke="#ffffff" stroke-width="1"
+                                    stroke-dasharray="2,2" opacity="0.8" />
+                                <line x1="-14" y1="26" x2="14" y2="26" stroke="#ffffff" stroke-width="1"
+                                    stroke-dasharray="2,2" opacity="0.8" />
+                                <!-- 回归线 (北回归线 23.5°N / 南回归线 23.5°S) -->
+                                <line x1="-20" y1="-12" x2="20" y2="-12" stroke="#ffcd3c" stroke-width="1"
+                                    stroke-dasharray="3,2" opacity="0.5" />
+                                <line x1="-20" y1="12" x2="20" y2="12" stroke="#ffcd3c" stroke-width="1"
+                                    stroke-dasharray="3,2" opacity="0.5" />
+
+                                <!-- 大陆滚动层 -->
+                                <g id="continents-group">
+                                    <circle cx="-10" cy="-10" r="12" fill="var(--earth-land)" />
+                                    <circle cx="5" cy="15" r="10" fill="var(--earth-land)" />
+                                    <circle cx="15" cy="-5" r="8" fill="var(--earth-land)" />
+                                    <circle cx="-20" cy="8" r="7" fill="var(--earth-land)" />
+                                    <circle cx="50" cy="-10" r="12" fill="var(--earth-land)" />
+                                    <circle cx="65" cy="15" r="10" fill="var(--earth-land)" />
+                                    <circle cx="75" cy="-5" r="8" fill="var(--earth-land)" />
+                                    <circle cx="40" cy="8" r="7" fill="var(--earth-land)" />
+
+                                    <!-- 北半球中国位置的小人 (第一组) -->
+                                    <g transform="translate(-5, -14)">
+                                        <!-- 小人身体 -->
+                                        <circle cx="0" cy="-4" r="1.5" fill="#FFD700" />
+                                        <path d="M0,-2.5 L0,1 M0,-1.5 L-2,0 M0,-1.5 L2,0 M0,1 L-1.5,3.5 M0,1 L1.5,3.5"
+                                            stroke="#FFD700" stroke-width="1.2" stroke-linecap="round" fill="none" />
+                                        <!-- 小红旗 -->
+                                        <rect x="2.5" y="-6" width="4" height="3" fill="#ff4757" />
+                                        <line x1="2.5" y1="-6" x2="2.5" y2="0" stroke="#fff" stroke-width="0.5" />
+                                    </g>
+
+                                    <!-- 北半球中国位置的小人 (第二组，为了无缝循环平移了60) -->
+                                    <g transform="translate(55, -14)">
+                                        <!-- 小人身体 -->
+                                        <circle cx="0" cy="-4" r="1.5" fill="#FFD700" />
+                                        <path d="M0,-2.5 L0,1 M0,-1.5 L-2,0 M0,-1.5 L2,0 M0,1 L-1.5,3.5 M0,1 L1.5,3.5"
+                                            stroke="#FFD700" stroke-width="1.2" stroke-linecap="round" fill="none" />
+                                        <!-- 小红旗 -->
+                                        <rect x="2.5" y="-6" width="4" height="3" fill="#ff4757" />
+                                        <line x1="2.5" y1="-6" x2="2.5" y2="0" stroke="#fff" stroke-width="0.5" />
+                                    </g>
+                                </g>
+                                <!-- 赤道线 -->
+                                <line x1="-30" y1="0" x2="30" y2="0" stroke="#ff4757" stroke-width="2"
+                                    stroke-dasharray="4,2" />
+                                <!-- 太阳直射点标记 -->
+                                <g id="declination-marker">
+                                    <line x1="-30" y1="0" x2="30" y2="0" stroke="#ff6b81" stroke-width="1.5"
+                                        opacity="0.5" />
+                                    <circle cx="0" cy="0" r="2.5" fill="#ff6b81" />
+                                    <circle cx="0" cy="0" r="5" fill="rgba(255,107,129,0.3)" />
+                                </g>
+                            </g>
+                        </g>
+
+                        <!-- 黑夜阴影 -->
+                        <g clip-path="url(#globe-clip)" id="shadow-rotator">
+                            <rect x="0" y="-40" width="40" height="80" fill="rgba(10, 20, 50, 0.65)" />
+                        </g>
+
+                        <!-- 潮汐隆起效果 -->
+                        <g id="tidal-group">
+                            <ellipse id="tidal-ellipse" cx="0" cy="0" rx="36" ry="32" fill="rgba(77, 184, 255, 0.1)"
+                                stroke="rgba(77, 184, 255, 0.25)" stroke-width="1.5" stroke-dasharray="3,2" />
+                        </g>
+                    </g>
+
+                    <!-- 时空仪表盘 (月份与节气 HUD) -->
+                    <g id="time-hud" transform="translate(-380, -230)">
+                        <rect x="0" y="0" width="130" height="65" rx="10" fill="rgba(45, 50, 90, 0.8)"
+                            stroke="rgba(77, 184, 255, 0.5)" stroke-width="2" />
+                        <text id="hud-month" x="65" y="26" fill="#4DB8FF" font-size="14" font-weight="bold"
+                            text-anchor="middle">12月</text>
+                        <text id="hud-term" x="65" y="52" fill="#FFD700" font-size="20" font-weight="bold"
+                            text-anchor="middle">❄️ 冬至</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- V10 时间条控制器 -->
+            <div id="time-slider-container">
+                <span>⏮️ 观测进度</span>
+                <input type="range" id="time-slider" min="0" max="360" value="0" step="0.5">
+                <span id="slider-day-text">第 0 天</span>
+            </div>
+
+            <!-- 关键点快跳按钮栏 -->
+            <div id="flashpoint-bar">
+                <span style="font-size: 12px; color: #aab2d5; white-space: nowrap;">⚡ 快速跳转：</span>
+                <button class="fp-btn" onclick="jumpToFlashpoint(0, this)">❄️ 冬至</button>
+                <button class="fp-btn" onclick="jumpToFlashpoint(90, this)">🌸 春分</button>
+                <button class="fp-btn" onclick="jumpToFlashpoint(180, this)">🍉 夏至</button>
+                <button class="fp-btn" onclick="jumpToFlashpoint(270, this)">🍁 秋分</button>
+            </div>
+
+            <!-- 新增：🔭 观测小红旗视野 HUD -->
+            <div id="telescope-hud">
+                <div class="hud-icon-col">
+                    <div
+                        style="font-size: 11px; color: #ffcd3c; font-weight: bold; margin-bottom: 5px; white-space: nowrap;">
+                        🔭 小红旗视野</div>
+                    <!-- 将原先的文本 Emoji 升级为高质量的 SVG 模拟图容器 -->
+                    <div id="hud-moon-svg"
+                        style="width: 50px; height: 50px; filter: drop-shadow(0 0 10px rgba(255,205,60,0.4));"></div>
+                </div>
+                <div class="hud-text-col">
+                    <div id="hud-phase-name"
+                        style="font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 5px;">🌕 满月 (望)</div>
+                    <div id="hud-phase-desc" style="font-size: 12px; color: #aab2d5; line-height: 1.4;">
+                        太阳光把面对我们的这一面全照亮啦！</div>
+                    <div id="tide-status"
+                        style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #4DB8FF;">
+                        🌊 大潮（日月同向）</div>
+                    <div id="gnomon-status"
+                        style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #FFD700;">
+                        📏 正午影长：--</div>
+                </div>
+            </div>
+
+            <!-- 日食/月食通知 -->
+            <div id="eclipse-notification">
+                <div id="eclipse-title" style="font-size: 20px; font-weight: bold; color: #ff4757; margin-bottom: 5px;">
+                    🌑 日食发生！</div>
+                <div id="eclipse-desc" style="font-size: 13px; color: #ddd; line-height: 1.5;">月球正好挡住了太阳！</div>
+            </div>
+
+        </div>
+
+        <!-- 右侧仪表盘 -->
+        <div class="right-panel">
+            <div class="dashboard">
+                <div class="info-cards">
+                    <div class="card">
+                        <h3>🔄 知识点 1：地球自转与日夜</h3>
+                        <p>地球每天都在像陀螺一样绕着自己的轴转圈（<strong
+                                style="color:var(--accent)">自转</strong>）。看到大陆上<strong>举着红旗的小人</strong>了吗？当他跟着地球转到面向太阳的一面就是<strong>白天</strong>；转进阴影里，就是<strong>黑夜</strong>！
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>☀️ 知识点 2：地球公转与四季</h3>
+                        <p>地球绕着太阳跑（<strong style="color:var(--accent)">公转</strong>）。<br>
+                            💡 注意：地轴倾斜了约 <strong
+                                style="color:#ffcd3c;">23.5°</strong>，且太阳在椭圆的<strong>焦点</strong>上！所以北半球冬至离太阳最近，夏至离太阳最远哦！
+                        </p>
+                        <p id="season-info"
+                            style="color: #68DB65; font-weight: bold; margin-top: 10px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px;">
+                            加载中...</p>
+                    </div>
+                    <!-- 新增知识点 -->
+                    <!-- 隐藏知识点 -->
+                    <div class="card" style="padding: 15px;">
+                        <h3 style="font-size: 14px; margin-bottom: 5px;">🐉 隐藏知识点：二十四节气</h3>
+                        <p style="font-size: 12px; margin:0;">古人极其聪明，把公转轨道平分为24份。注意看地球走到特定刻度时，左上角和轨道上被点亮的节气！</p>
+                    </div>
+                    <!-- 新增：月球与潮汐锁定科普卡片 (附带 hover 交互) -->
+                    <div class="card" style="padding: 15px; border-color: rgba(255, 71, 87, 0.3); cursor: pointer;"
+                        onmouseenter="hoverTidal(true)" onmouseleave="hoverTidal(false)">
+                        <h3 style="font-size: 14px; margin-bottom: 5px; color: #dcdde1;">🌕 奇妙现象：月球与潮汐锁定</h3>
+                        <p style="font-size: 12px; margin:0;">
+                            看到绕着地球飞奔的灰色小球了吗？注意看它上面红色的“信号塔”，无论怎么转，**它永远指着地球**！因为月球自转一圈和公转一圈的时间正好相同，这就叫<strong>潮汐锁定</strong>。所以我们在地球上，永远都只能看到月球的同一个面哦！(试着将鼠标悬停在此处)
+                        </p>
+                    </div>
+                    <!-- 极昼极夜科普卡片 -->
+                    <div class="card" style="padding: 15px;">
+                        <h3 style="font-size: 14px; margin-bottom: 5px;">🌙 奇妙现象：极昼与极夜</h3>
+                        <p style="font-size: 12px; margin:0;">
+                            看到地球两端新加的虚线（极圈）了吗？当北半球是夏天时，由于地轴倾斜，整个北极圈会一直暴露在阳光下，几天几夜都是白天，这就是<strong>极昼</strong>！而此时的南极则是漫长的<strong>极夜</strong>。
+                        </p>
+                    </div>
+                    <!-- 回归线与太阳直射点 (附带 hover 交互) -->
+                    <div class="card" style="padding: 15px; cursor: pointer;" onmouseenter="hoverDecl(true)"
+                        onmouseleave="hoverDecl(false)">
+                        <h3 style="font-size: 14px; margin-bottom: 5px; color: #ff6b81;">☀️ 太阳直射点与回归线</h3>
+                        <p style="font-size: 12px; margin:0;">
+                            看到地球上金色的虚线了吗？那就是<strong>北回归线</strong>和<strong>南回归线</strong>！粉色的小圆点代表太阳直射的位置，它会在两条回归线之间来回移动。太阳光会垂直照射在这个点上。<span
+                                id="declination-info" style="color:#ffcd3c;"></span> (试着将鼠标悬停在此处)
+                        </p>
+                    </div>
+                    <!-- 潮汐与日月食 -->
+                    <div class="card" style="padding: 15px; border-color: rgba(77, 184, 255, 0.3);">
+                        <h3 style="font-size: 14px; margin-bottom: 5px; color: #4DB8FF;">🌊 潮汐与日月食</h3>
+                        <p style="font-size: 12px; margin:0;">
+                            地球外围蓝色的椭圆代表<strong>潮汐隆起</strong>——水被月球引力拉向两侧！当日月同线时是<strong>大潮</strong>，垂直时是<strong>小潮</strong>。如果三者精确对齐，还会发生<strong>日食</strong>或<strong>月食</strong>哦！
+                        </p>
+                    </div>
+                </div>
+                <div class="controls" style="flex-wrap: wrap;">
+                    <button id="btn-play" style="flex: 1 1 45%;" onclick="togglePlay()">⏸️ 暂停时间</button>
+                    <button class="btn-speed" id="btn-speed" style="flex: 1 1 45%;" onclick="toggleSpeed()">🚀
+                        加速快进</button>
+                    <!-- 新增：慢速前进按钮 -->
+                    <button class="btn-slow" id="btn-slow" style="flex: 1 1 45%;" onclick="toggleSlow()">🐢
+                        慢速观察</button>
+                    <!-- 新增：模式切换按钮 -->
+                    <button class="btn-mode" id="btn-mode" style="flex: 1 1 45%;" onclick="toggleProportionMode()">📐
+                        真实比例</button>
+                    <!-- V10 视角切换按钮 -->
+                    <button class="btn-view" id="btn-view" style="flex: 1 1 100%; margin-top: 5px;"
+                        onclick="toggleView()">👁️ 切换观察视角 (第一人称)</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 核心变量
+        let angle = 0;           // 公转角度
+        let spinOffset = 0;      // 自转偏移量
+        let moonAngle = 0;       // 新增：月球公转角度
+        let isPlaying = true;    // 播放状态
+        let speedMultiplier = 1; // 速度倍率
+        let eclipseState = 'none'; // 日月食状态: 'none', 'solar', 'lunar'
+        let eclipseTimer = 0;      // 日月食显示计时
+        let isRealProportion = false; // 是否开启真实比例模式
+
+        // V10 新增状态
+        let isDraggingSlider = false;
+        let isFpsView = false;
+        let observerLat = 40;       // 观测站纬度
+        let isLerping = false;      // 是否正在平滑跳转
+        let lerpTarget = 0;         // 跳转目标角度（弧度）
+
+        // DOM 元素获取
+        const earthContainer = document.getElementById('earth-container');
+        const continentsGroup = document.getElementById('continents-group');
+        const shadowRotator = document.getElementById('shadow-rotator');
+        const seasonInfo = document.getElementById('season-info');
+        const btnPlay = document.getElementById('btn-play');
+        const btnSpeed = document.getElementById('btn-speed');
+        const btnSlow = document.getElementById('btn-slow'); // 获取慢速按钮
+        const npText = document.getElementById('np-text');
+        const spText = document.getElementById('sp-text');
+        const btnMode = document.getElementById('btn-mode'); // 模式按钮
+        const mainOrbit = document.getElementById('main-orbit'); // 主轨道
+
+        // V10 DOM 元素
+        const timeSlider = document.getElementById('time-slider');
+        const sliderDayText = document.getElementById('slider-day-text');
+        const fpsView = document.getElementById('fps-view');
+        const fpsDateText = document.getElementById('fps-date-text');
+        const animationContainer = document.getElementById('animation-container');
+        const btnView = document.getElementById('btn-view');
+        const telescopeHud = document.getElementById('telescope-hud');
+
+        // 太阳的焦点位置 (在椭圆右侧)
+        let sunOffsetX = 120;
+        let sunOffsetY = 0;
+
+        // 轨道大小
+        let orbitRx = 280;
+        let orbitRy = 120;
+
+        // 24节气数据 (按角度顺序：0度为冬至点)
+        const solarTermsData = [
+            { name: "冬至", icon: "❄️", month: "12月" },
+            { name: "小寒", icon: "☃️", month: "1月" },
+            { name: "大寒", icon: "⛄", month: "1月" },
+            { name: "立春", icon: "🌱", month: "2月" },
+            { name: "雨水", icon: "🌧️", month: "2月" },
+            { name: "惊蛰", icon: "🌩️", month: "3月" },
+            { name: "春分", icon: "🌸", month: "3月" },
+            { name: "清明", icon: "🍃", month: "4月" },
+            { name: "谷雨", icon: "☔", month: "4月" },
+            { name: "立夏", icon: "☀️", month: "5月" },
+            { name: "小满", icon: "🌾", month: "5月" },
+            { name: "芒种", icon: "🌻", month: "6月" },
+            { name: "夏至", icon: "🍉", month: "6月" },
+            { name: "小暑", icon: "🍧", month: "7月" },
+            { name: "大暑", icon: "🔥", month: "7月" },
+            { name: "立秋", icon: "🍂", month: "8月" },
+            { name: "处暑", icon: "🦅", month: "8月" },
+            { name: "白露", icon: "💧", month: "9月" },
+            { name: "秋分", icon: "🍁", month: "9月" },
+            { name: "寒露", icon: "🌬️", month: "10月" },
+            { name: "霜降", icon: "🧊", month: "10月" },
+            { name: "立冬", icon: "🧥", month: "11月" },
+            { name: "小雪", icon: "🌨️", month: "11月" },
+            { name: "大雪", icon: "❄️", month: "12月" }
+        ];
+
+        let currentTermIndex = -1; // 记录当前节气
+
+        // 十二星座数据 (按黄道顺序排列，大致对应某些节气区域)
+        const zodiacData = [
+            { name: "双角/白羊", icon: "♈" }, { name: "金牛", icon: "♉" }, { name: "双子", icon: "♊" },
+            { name: "巨蟹", icon: "♋" }, { name: "狮子", icon: "♌" }, { name: "处女", icon: "♍" },
+            { name: "天秤", icon: "♎" }, { name: "天蝎", icon: "♏" }, { name: "射手", icon: "♐" },
+            { name: "摩羯", icon: "♑" }, { name: "水瓶", icon: "♒" }, { name: "双鱼", icon: "♓" }
+        ];
+
+        // 初始化背景星座环
+        function initZodiac() {
+            const group = document.getElementById('zodiac-group');
+            const radius = 360; // 在轨道外的固定半径
+            zodiacData.forEach((zodiac, i) => {
+                // 将12等分，偏移调整以符合天空的视觉效果 (0是从右侧开始起算，逆时针)
+                const a = i * 30 * Math.PI / 180 + Math.PI / 12; // 加一点偏移
+                const x = Math.cos(a) * radius;
+                const y = Math.sin(a) * radius;
+
+                // 星座图标
+                const textIcon = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                textIcon.setAttribute("x", x);
+                textIcon.setAttribute("y", y - 10);
+                textIcon.setAttribute("text-anchor", "middle");
+                textIcon.setAttribute("fill", "rgba(255, 255, 255, 0.4)");
+                textIcon.setAttribute("font-size", "24");
+                textIcon.textContent = zodiac.icon;
+                group.appendChild(textIcon);
+
+                // 星座文字
+                const textName = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                textName.setAttribute("x", x);
+                textName.setAttribute("y", y + 10);
+                textName.setAttribute("text-anchor", "middle");
+                textName.setAttribute("fill", "rgba(255, 255, 255, 0.2)");
+                textName.setAttribute("font-size", "12");
+                textName.textContent = zodiac.name;
+                group.appendChild(textName);
+            });
+        }
+
+        // 初始化24节气轨道刻度
+        function initSolarTrack() {
+            const track = document.getElementById('solar-terms-track');
+            solarTermsData.forEach((term, i) => {
+                const a = i * 15 * Math.PI / 180;
+                const x = Math.cos(a) * orbitRx;
+                const y = Math.sin(a) * orbitRy;
+
+                // 1. 画轨道上的圆点
+                const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                dot.setAttribute("cx", x);
+                dot.setAttribute("cy", y);
+                // 四大节气（冬至、春分、夏至、秋分）点更大亮
+                const isMajor = (i % 6 === 0);
+                dot.setAttribute("r", isMajor ? "4" : "2");
+                dot.setAttribute("fill", isMajor ? "#FFD700" : "rgba(255,255,255,0.3)");
+                track.appendChild(dot);
+
+                // 2. 画节气名字 (往外推开一点避免挡住轨道)
+                const pushDist = isMajor ? 25 : 18;
+                let txtX = x + Math.cos(a) * pushDist;
+                let txtY = y + Math.sin(a) * pushDist;
+
+                // 智能调整文字锚点，防止重叠
+                let anchor = "middle";
+                if (Math.cos(a) > 0.3) { anchor = "start"; txtX += 5; }
+                else if (Math.cos(a) < -0.3) { anchor = "end"; txtX -= 5; }
+
+                if (Math.sin(a) > 0.3) { txtY += 5; }
+                else if (Math.sin(a) < -0.3) { txtY -= 2; }
+
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", txtX);
+                text.setAttribute("y", txtY);
+                text.setAttribute("id", `term-text-${i}`);
+                text.setAttribute("class", "term-label");
+                text.setAttribute("text-anchor", anchor);
+                text.setAttribute("dominant-baseline", "middle");
+                text.setAttribute("fill", isMajor ? "rgba(255,215,0,0.6)" : "rgba(255,255,255,0.2)");
+                text.setAttribute("font-size", isMajor ? "14" : "10");
+                text.setAttribute("font-weight", isMajor ? "bold" : "normal");
+                text.textContent = term.name;
+                track.appendChild(text);
+            });
+        }
+
+        // 动态更新由于模式切换引起的轨道重绘
+        function updateOrbitAndTrack() {
+            // 更新主轨道
+            mainOrbit.setAttribute("rx", orbitRx);
+            mainOrbit.setAttribute("ry", orbitRy);
+
+            // 移动太阳
+            const sunGroup = document.getElementById('sun-group');
+            sunGroup.style.transition = 'transform 0.5s ease-in-out';
+            sunGroup.setAttribute('transform', `translate(${sunOffsetX}, ${sunOffsetY})`);
+
+            // 重新绘制节气刻度
+            const track = document.getElementById('solar-terms-track');
+            track.innerHTML = ''; // 清空
+            initSolarTrack();     // 重新渲染
+        }
+
+        // 动画主循环
+        function animate() {
+            // 1. 先根据当前角度计算地球在轨道上的绝对位置 (x, y)
+            const x = Math.cos(angle) * orbitRx;
+            const y = Math.sin(angle) * orbitRy;
+            earthContainer.setAttribute('transform', `translate(${x}, ${y})`);
+
+            // 计算此时地球到太阳焦点的距离
+            const distToSun = Math.sqrt(Math.pow(x - sunOffsetX, 2) + Math.pow(y - sunOffsetY, 2));
+
+            if (isLerping) {
+                // 平滑跳转到目标角度
+                let diff = lerpTarget - angle;
+                if (diff > Math.PI) diff -= Math.PI * 2;
+                if (diff < -Math.PI) diff += Math.PI * 2;
+                if (Math.abs(diff) < 0.005) {
+                    angle = lerpTarget;
+                    isLerping = false;
+                    timeSlider.value = (angle * 180 / Math.PI).toFixed(1);
+                    sliderDayText.textContent = `第 ${Math.round((angle / (Math.PI * 2)) * 365)} 天`;
+                } else {
+                    angle += diff * 0.06;
+                    if (angle < 0) angle += Math.PI * 2;
+                    if (angle >= Math.PI * 2) angle -= Math.PI * 2;
+                    spinOffset += 0.5;
+                    moonAngle += 0.003 * 13.4 * (200 / distToSun);
+                    if (spinOffset >= 60) spinOffset -= 60;
+                    if (moonAngle >= Math.PI * 2) moonAngle -= Math.PI * 2;
+                    timeSlider.value = (angle * 180 / Math.PI).toFixed(1);
+                    sliderDayText.textContent = `第 ${Math.round((angle / (Math.PI * 2)) * 365)} 天`;
+                }
+            } else if (isPlaying) {
+                // 开普勒第二定律模拟：距离越近跑得越快
+                const angularVelocity = (0.003 * speedMultiplier) * (200 / distToSun);
+                angle += angularVelocity;
+                spinOffset += 0.5 * speedMultiplier;
+
+                // 新增：月球的公转速度 (大约是地球公转速度的 13.4 倍)
+                moonAngle += angularVelocity * 13.4;
+
+                if (angle >= Math.PI * 2) angle -= Math.PI * 2;
+                if (spinOffset >= 60) spinOffset -= 60;
+                if (moonAngle >= Math.PI * 2) moonAngle -= Math.PI * 2;
+
+                // V10: 播放时同步更新拖拽条 (转换为度数)
+                timeSlider.value = (angle * 180 / Math.PI).toFixed(1);
+                sliderDayText.textContent = `第 ${Math.round((angle / (Math.PI * 2)) * 365)} 天`;
+            }
+
+            // 2. 更新地球自转 
+            continentsGroup.setAttribute('transform', `translate(${-spinOffset}, 0)`);
+
+            // 3. 更新地月系统的影子和旋转
+            // 地球黑夜阴影的角度 
+            const shadowAngle = Math.atan2(y - sunOffsetY, x - sunOffsetX) * 180 / Math.PI;
+            shadowRotator.setAttribute('transform', `rotate(${shadowAngle})`);
+
+            // 新增：月球系统的旋转 (产生轨道公转)
+            const moonAngleDeg = moonAngle * 180 / Math.PI;
+            document.getElementById('moon-system').setAttribute('transform', `rotate(${moonAngleDeg})`);
+
+            // 新增：计算月球自身的黑夜阴影 (需要抵消掉公转带来的旋转，永远背对太阳)
+            const moonX = x + Math.cos(moonAngle) * 55;
+            const moonY = y + Math.sin(moonAngle) * 55;
+            const moonShadowAbsoluteAngle = Math.atan2(moonY - sunOffsetY, moonX - sunOffsetX) * 180 / Math.PI;
+            const moonShadowLocalAngle = moonShadowAbsoluteAngle - moonAngleDeg;
+            document.getElementById('moon-shadow-rotator').setAttribute('transform', `rotate(${moonShadowLocalAngle})`);
+
+            // 4. 更新时空仪表盘、节气高亮与季节文字
+            updateSolarAndSeason(angle);
+
+            // 5. 更新小人望远镜里看到的实时月相
+            // 传入太阳相对于地球的向量位置
+            updateTelescopeHUD(sunOffsetX - x, sunOffsetY - y);
+
+            // 6. 更新太阳直射点位置
+            updateDeclination(angle, isRealProportion);
+
+            // 6.5 更新立竿见影圭表
+            updateGnomon(angle);
+
+            // 7. 更新潮汐效果
+            updateTides(x, y);
+
+            // 8. 检测日食/月食
+            checkEclipse(x, y);
+
+            // 9. 如果开启了第一人称视角，更新地平线视图
+            if (isFpsView) {
+                updateFpsView();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // 新增：月相实时演算系统 (升级纯 SVG 几何图形版本)
+        function updateTelescopeHUD(sunVecX, sunVecY) {
+            // 计算从地球指向太阳的角度
+            const sunAngle = Math.atan2(sunVecY, sunVecX);
+
+            // 计算月球偏离太阳的角度 (这就是产生月相的物理本质！)
+            let delta = moonAngle - sunAngle;
+
+            // 将角度约束在 0 到 2PI 之间
+            while (delta < 0) delta += Math.PI * 2;
+            delta = delta % (Math.PI * 2);
+
+            // 将 360 度圆分为 8 个月相阶段 (每个阶段占 45 度)
+            let index = Math.floor((delta + Math.PI / 8) / (Math.PI / 4)) % 8;
+
+            const moonPhases = [
+                { name: "🌑 新月 (朔)", desc: "此时月球跑到了太阳和地球中间，被照亮的那一面完全背对我们，所以黑乎乎的看不见啦！" },
+                { name: "🌒 蛾眉月", desc: "月球悄悄探出了一点点，黄昏的时候能在天上看到它弯弯的像个眉毛哦。" },
+                { name: "🌓 上弦月", desc: "月球转到了侧边 90度，在小人的视角里，刚好能看到【右半边】被太阳照得亮亮的。" },
+                { name: "🌔 盈凸月", desc: "月亮越吃越胖啦！大半个身子都被照亮，马上就要完全变圆了。" },
+                { name: "🌕 满月 (望)", desc: "月球跑到了地球外侧，没有任何遮挡，太阳光把面对我们的这一面百分百全照亮啦！" },
+                { name: "🌖 亏凸月", desc: "过完满月，月亮开始慢慢变瘦，右边边缘开始偷偷溜进了黑暗里。" },
+                { name: "🌗 下弦月", desc: "又转到另一侧的 90度啦，不过这次反过来了，是【左半边】亮哦。" },
+                { name: "🌘 残月", desc: "月亮快要隐身了，只剩下左边一点点细丝，马上它又要变成新月重新开始啦。" }
+            ];
+
+            // 预设 8 种高精度 SVG 月相几何图形 (深蓝色 #2d325a 代表暗部，亮黄色 #ffcd3c 代表亮部)
+            const moonSvgs = [
+                // 0. 新月 (全暗)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#2d325a"/></svg>`,
+                // 1. 蛾眉月 (右边月牙亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 1 25 50 A 12 25 0 0 0 25 0 Z" fill="#ffcd3c"/></svg>`,
+                // 2. 上弦月 (右半边亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 1 25 50 Z" fill="#ffcd3c"/></svg>`,
+                // 3. 盈凸月 (修复：黄底遮黑牙，暗部是左边细月牙，所以右大半亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#ffcd3c"/><path d="M 25 0 A 25 25 0 0 0 25 50 A 12 25 0 0 1 25 0 Z" fill="#2d325a"/></svg>`,
+                // 4. 满月 (全亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#ffcd3c"/></svg>`,
+                // 5. 亏凸月 (修复：黄底遮黑牙，暗部是右边细月牙，所以左大半亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#ffcd3c"/><path d="M 25 0 A 25 25 0 0 1 25 50 A 12 25 0 0 0 25 0 Z" fill="#2d325a"/></svg>`,
+                // 6. 下弦月 (左半边亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 0 25 50 Z" fill="#ffcd3c"/></svg>`,
+                // 7. 残月 (左边月牙亮)
+                `<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 0 25 50 A 12 25 0 0 1 25 0 Z" fill="#ffcd3c"/></svg>`
+            ];
+
+            const phase = moonPhases[index];
+
+            // 实时更新：渲染高精度 SVG 图像并更新文字说明
+            document.getElementById('hud-moon-svg').innerHTML = moonSvgs[index];
+            document.getElementById('hud-phase-name').innerText = phase.name; // 保留文字中的 Emoji 增加童趣
+            document.getElementById('hud-phase-desc').innerText = phase.desc;
+        }
+
+        function updateSolarAndSeason(currentAngle) {
+            // 归一化角度为 0 - 360 度
+            let deg = (currentAngle * 180 / Math.PI) % 360;
+            if (deg < 0) deg += 360;
+
+            // 划重点：每15度一个节气。加7.5是为了让节气名字在其所在区域的正中间点亮
+            let termIndex = Math.floor(((deg + 7.5) % 360) / 15);
+
+            // 当切换到新的节气时
+            if (termIndex !== currentTermIndex) {
+                // 熄灭旧的节气文字
+                if (currentTermIndex !== -1) {
+                    let oldText = document.getElementById(`term-text-${currentTermIndex}`);
+                    let isMajor = (currentTermIndex % 6 === 0);
+                    if (oldText) {
+                        oldText.setAttribute("fill", isMajor ? "rgba(255,215,0,0.6)" : "rgba(255,255,255,0.2)");
+                        oldText.setAttribute("font-size", isMajor ? "14" : "10");
+                        oldText.setAttribute("font-weight", isMajor ? "bold" : "normal");
+                    }
+                }
+
+                // 点亮并放大当前的节气文字
+                let newText = document.getElementById(`term-text-${termIndex}`);
+                if (newText) {
+                    newText.setAttribute("fill", "#ff6b81"); // 亮粉色极其醒目
+                    newText.setAttribute("font-size", "22");
+                    newText.setAttribute("font-weight", "900");
+                }
+
+                // 同步更新左上角的 HUD
+                const termData = solarTermsData[termIndex];
+                document.getElementById('hud-month').textContent = `月份：${termData.month}`;
+                document.getElementById('hud-term').textContent = `${termData.icon} ${termData.name}`;
+
+                currentTermIndex = termIndex;
+            }
+
+            // 更新右侧面板的粗略季节信息，以及极昼极夜状态
+            if (deg >= 315 || deg < 45) {
+                // 北半球冬季：北极极夜，南极极昼
+                if (npText) npText.innerHTML = "北极 <tspan fill='#aab2d5' font-weight='bold'>(极夜🌙)</tspan>";
+                if (spText) spText.innerHTML = "南极 <tspan fill='#ffcd3c' font-weight='bold'>(极昼☀️)</tspan>";
+                seasonInfo.innerHTML = "❄️ 北极偏离太阳。<br>北半球【冬季】，白天短黑夜长！";
+                seasonInfo.style.color = "#4DB8FF";
+            } else if (deg >= 135 && deg < 225) {
+                // 北半球夏季：北极极昼，南极极夜
+                if (npText) npText.innerHTML = "北极 <tspan fill='#ffcd3c' font-weight='bold'>(极昼☀️)</tspan>";
+                if (spText) spText.innerHTML = "南极 <tspan fill='#aab2d5' font-weight='bold'>(极夜🌙)</tspan>";
+                seasonInfo.innerHTML = "🍉 北极倾向太阳。<br>北半球【夏季】，白天长黑夜短！";
+                seasonInfo.style.color = "#ff6b81";
+            } else {
+                // 春秋季：没有大范围极昼极夜
+                if (npText) npText.innerHTML = "北极";
+                if (spText) spText.innerHTML = "南极";
+                if (deg >= 45 && deg < 135) {
+                    seasonInfo.innerHTML = "🌸 太阳直射赤道。<br>北半球【春季】，白天和黑夜一样长！";
+                    seasonInfo.style.color = "#FFD700";
+                } else {
+                    seasonInfo.innerHTML = "🍁 太阳直射赤道。<br>北半球【秋季】，日夜再次平分。";
+                    seasonInfo.style.color = "#ffa502";
+                }
+            }
+        }
+
+        // ===== 新增功能函数 =====
+
+        // 太阳直射点更新
+        function updateDeclination(currentAngle, isReal) {
+            const marker = document.getElementById('declination-marker');
+            if (!marker) return;
+
+            // 在真实比例下，为了演示清楚，我们仍然保持视觉上的回归线移动。
+            // 由于焦点不再偏移，真正的正弦曲线就能体现出来。
+            const yPos = 12 * Math.cos(currentAngle);
+            marker.setAttribute('transform', `translate(0, ${yPos})`);
+            const declination = -23.5 * Math.cos(currentAngle);
+            const decInfo = document.getElementById('declination-info');
+            if (decInfo) {
+                const ns = declination >= 0 ? 'N' : 'S';
+                decInfo.textContent = ` 当前直射：${Math.abs(declination).toFixed(1)}°${ns}`;
+            }
+        }
+
+        // 潮汐效果更新
+        function updateTides(earthX, earthY) {
+            const tidalGroup = document.getElementById('tidal-group');
+            const tidalEllipse = document.getElementById('tidal-ellipse');
+            const tideStatus = document.getElementById('tide-status');
+            if (!tidalGroup || !tidalEllipse) return;
+            // 潮汐隆起方向：指向月球
+            const moonAngleDeg = moonAngle * 180 / Math.PI;
+            tidalGroup.setAttribute('transform', `rotate(${moonAngleDeg})`);
+            // 计算日月夹角，判断大潮/小潮
+            const sunDir = Math.atan2(sunOffsetY - earthY, sunOffsetX - earthX);
+            let tidalDiff = Math.abs(moonAngle - sunDir);
+            if (tidalDiff > Math.PI) tidalDiff = Math.PI * 2 - tidalDiff;
+            const springFactor = Math.abs(Math.cos(tidalDiff));
+            // 根据潮汐强度调整椭圆扁率和透明度
+            const rx = 33 + springFactor * 5;
+            const ry = 32 - springFactor * 1;
+            const opacity = 0.08 + springFactor * 0.12;
+            tidalEllipse.setAttribute('rx', rx);
+            tidalEllipse.setAttribute('ry', ry);
+            tidalEllipse.setAttribute('fill', `rgba(77, 184, 255, ${opacity})`);
+            tidalEllipse.setAttribute('stroke', `rgba(77, 184, 255, ${0.2 + springFactor * 0.3})`);
+            if (tideStatus) {
+                if (springFactor > 0.85) {
+                    tideStatus.innerHTML = '🌊 <strong>大潮</strong>（日月同向/对向，引力叠加！）';
+                    tideStatus.style.color = '#ff6b81';
+                } else if (springFactor < 0.3) {
+                    tideStatus.innerHTML = '🏖️ <strong>小潮</strong>（日月垂直，引力抵消）';
+                    tideStatus.style.color = '#4DB8FF';
+                } else {
+                    tideStatus.innerHTML = '🌊 中等潮汐';
+                    tideStatus.style.color = '#aab2d5';
+                }
+            }
+        }
+
+        // ===== V10 新增互动功能 =====
+
+        // 时间条拖动事件绑定
+        timeSlider.addEventListener('mousedown', () => isDraggingSlider = true);
+        timeSlider.addEventListener('touchstart', () => isDraggingSlider = true, { passive: true });
+
+        ['mouseup', 'touchend'].forEach(evt =>
+            timeSlider.addEventListener(evt, () => isDraggingSlider = false)
+        );
+
+        timeSlider.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value); // 0 - 360
+            angle = val * Math.PI / 180;
+            // 保持月球公转和自转同步
+            moonAngle = angle * 13.4;
+            sliderDayText.textContent = `第 ${Math.round((val / 360) * 365)} 天`;
+            // 如果处于暂停状态，拖拽时最好能强制更新一次核心逻辑
+            if (!isPlaying) {
+                // 不调用 requestAnimationFrame，仅更新地球当前一帧的状态
+            }
+        });
+
+        // 潮汐锁定 Hover 特效
+        function hoverTidal(isHover) {
+            const moonBody = document.getElementById('moon-body-container');
+            const tidelLink = document.getElementById('tidal-link-line');
+            const moonTower = document.getElementById('moon-tower');
+
+            if (isHover) {
+                moonBody.style.transform = 'translate(55px, 0) scale(2.5)';
+                tidelLink.style.display = 'block';
+                if (moonTower) moonTower.classList.add('tower-flash');
+            } else {
+                moonBody.style.transform = 'translate(55px, 0) scale(1)';
+                tidelLink.style.display = 'none';
+                if (moonTower) moonTower.classList.remove('tower-flash');
+            }
+        }
+
+        // 太阳直射光束 Hover 特效
+        function hoverDecl(isHover) {
+            const sunBeam = document.getElementById('sun-beam');
+            if (isHover) {
+                sunBeam.style.display = 'block';
+                // 确保太阳和回归线本身也醒目
+                document.getElementById('declination-marker').querySelector('circle').setAttribute('r', '5');
+            } else {
+                sunBeam.style.display = 'none';
+                document.getElementById('declination-marker').querySelector('circle').setAttribute('r', '2.5');
+            }
+        }
+
+        // 第一人称视角 Toggle
+        function toggleView() {
+            isFpsView = !isFpsView;
+            if (isFpsView) {
+                fpsView.style.display = 'flex';
+                btnView.innerText = "🚁 切换观察视角 (上帝俯视)";
+                animationContainer.style.opacity = '0'; // 隐藏上帝视角，但保持DOM占位
+            } else {
+                fpsView.style.display = 'none';
+                btnView.innerText = "👁️ 切换观察视角 (第一人称)";
+                animationContainer.style.opacity = '1';
+            }
+            // 确保播放
+            if (!isPlaying) togglePlay();
+        }
+
+        // 渲染第一人称天空 (利用已有的月相SVG)
+        function updateFpsView() {
+            const skyWidth = fpsView.clientWidth || 800;
+            const skyHeight = fpsView.clientHeight * 0.75 || 400;
+
+            // 地球自转模拟一天 (spinOffset 从 0 到 60)
+            let timeOfDay = spinOffset / 60; // 0.0 ~ 1.0
+
+            // 太阳视赤纬 declination (-23.5 ~ +23.5)
+            const declination = -23.5 * Math.cos(angle);
+            const Lat = observerLat; // 观察站纬度（由选择器控制）
+            const maxAlt = 90 - Math.abs(Lat - declination); // 正午最高太阳高度角
+
+            // 太阳轨迹模拟：简单的正弦/抛物线路径
+            // 让太阳从左边(东)升起，右边(西)落下
+            let sunX = skyWidth * timeOfDay;
+            let t = (timeOfDay - 0.5) * 2; // -1 to 1 (正午时为0)
+            let currentAlt = maxAlt * (1 - t * t);
+            let sunY = skyHeight - (currentAlt / 90) * skyHeight;
+
+            if (currentAlt < 0) {
+                // 在地平线以下
+                sunY = skyHeight + 80;
+                fpsView.style.background = "linear-gradient(to bottom, #01020a 0%, #050614 60%, #1a1c3b 100%)";
+            } else {
+                fpsView.style.background = "linear-gradient(to bottom, #0a0b1e 0%, #1a1c3b 60%, #4DB8FF 100%)";
+            }
+
+            document.getElementById('fps-sun').setAttribute('cx', sunX);
+            document.getElementById('fps-sun').setAttribute('cy', sunY);
+            document.getElementById('fps-sun-core').setAttribute('cx', sunX);
+            document.getElementById('fps-sun-core').setAttribute('cy', sunY);
+
+            // 月亮轨迹模拟
+            // 地球绕日 x,y
+            const ex = Math.cos(angle) * orbitRx;
+            const ey = Math.sin(angle) * orbitRy;
+            const sunAngle = Math.atan2(sunOffsetY - ey, sunOffsetX - ex);
+
+            let delta = moonAngle - sunAngle;
+            while (delta < 0) delta += Math.PI * 2;
+            delta = delta % (Math.PI * 2);
+
+            let moonPhaseIndex = Math.floor((delta + Math.PI / 8) / (Math.PI / 4)) % 8;
+
+            // 月亮的时间差（相比太阳延后出现）
+            let moonTimeOfDay = (timeOfDay - delta / (Math.PI * 2)) % 1.0;
+            if (moonTimeOfDay < 0) moonTimeOfDay += 1.0;
+
+            let moonX = skyWidth * moonTimeOfDay;
+            let mt = (moonTimeOfDay - 0.5) * 2;
+            let moonAlt = 60 * (1 - mt * mt); // 简化最高高度
+            let moonY = skyHeight - (moonAlt / 90) * skyHeight;
+            if (moonAlt < 0) moonY = skyHeight + 80;
+
+            // 获取月相的源 SVG 构造
+            const moonSvgs = [
+                `<circle cx="25" cy="25" r="25" fill="#2d325a"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 1 25 50 A 12 25 0 0 0 25 0 Z" fill="#ffcd3c"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 1 25 50 Z" fill="#ffcd3c"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#ffcd3c"/><path d="M 25 0 A 25 25 0 0 0 25 50 A 12 25 0 0 1 25 0 Z" fill="#2d325a"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#ffcd3c"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#ffcd3c"/><path d="M 25 0 A 25 25 0 0 1 25 50 A 12 25 0 0 0 25 0 Z" fill="#2d325a"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 0 25 50 Z" fill="#ffcd3c"/>`,
+                `<circle cx="25" cy="25" r="25" fill="#2d325a"/><path d="M 25 0 A 25 25 0 0 0 25 50 A 12 25 0 0 1 25 0 Z" fill="#ffcd3c"/>`
+            ];
+
+            const moonGrp = document.getElementById('fps-moon-grp');
+            moonGrp.setAttribute('transform', `translate(${moonX - 25}, ${moonY - 25})`);
+            moonGrp.innerHTML = moonSvgs[moonPhaseIndex];
+
+            // 格式化时间 0-24
+            let timeStr = `${Math.floor(timeOfDay * 24).toString().padStart(2, '0')}:00`;
+            document.getElementById('fps-date-text').textContent =
+                `${document.getElementById('hud-month').textContent} | ${document.getElementById('hud-term').textContent} | 地方时: ${timeStr} | 高度角: ${Math.max(0, Math.floor(currentAlt))}°`;
+
+            // 极昼/极夜检测
+            const polarStatus = document.getElementById('fps-polar-status');
+            if (polarStatus) {
+                // 极昼条件：纬度与赤纬同号，且 |纬度| >= 90 - |赤纬|
+                const isPolarDay = Math.abs(Lat) >= (90 - Math.abs(declination)) && (Lat * declination > 0);
+                // 极夜条件：正午最高太阳高度角 <= 0
+                if (maxAlt <= 0) {
+                    polarStatus.innerHTML = '<span class="fps-status-tag" style="background:#4a90d9; color:#fff;">🌙 当前处于极夜，太阳始终在地平线以下</span>';
+                } else if (isPolarDay) {
+                    polarStatus.innerHTML = '<span class="fps-status-tag" style="background:#ff6b81; color:#fff;">☀️ 当前处于极昼，太阳永不落下</span>';
+                } else {
+                    polarStatus.innerHTML = '';
+                }
+            }
+
+            // 更新第一人称圭表影子
+            updateFpsGnomon(currentAlt);
+        }
+
+        // 日食/月食检测
+        function checkEclipse(earthX, earthY) {
+            const notification = document.getElementById('eclipse-notification');
+            const eclipseTitle = document.getElementById('eclipse-title');
+            const eclipseDesc = document.getElementById('eclipse-desc');
+            if (!notification) return;
+            const sunDir = Math.atan2(sunOffsetY - earthY, sunOffsetX - earthX);
+            let diff = moonAngle - sunDir;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const threshold = 0.12;
+            let newState = 'none';
+            if (Math.abs(diff) < threshold) {
+                newState = 'solar';
+            } else if (Math.abs(Math.abs(diff) - Math.PI) < threshold) {
+                newState = 'lunar';
+            }
+            if (newState !== 'none' && newState !== eclipseState) {
+                eclipseState = newState;
+                eclipseTimer = 150;
+                if (newState === 'solar') {
+                    eclipseTitle.textContent = '🌑 日食发生！';
+                    eclipseDesc.textContent = '月球正好运行到太阳和地球之间，挡住了阳光！地球上的小人会看到天空变暗。';
+                    notification.style.borderColor = '#555';
+                    notification.style.boxShadow = '0 0 40px rgba(0,0,0,0.8)';
+                    document.getElementById('sun-group').style.transition = 'opacity 0.5s';
+                    document.getElementById('sun-group').style.opacity = '0.3';
+                } else {
+                    eclipseTitle.textContent = '🔴 月食发生！';
+                    eclipseDesc.textContent = '地球正好挡住了照向月球的阳光！月球变成了神秘的红铜色——传说中的“血月”！';
+                    notification.style.borderColor = '#ff4757';
+                    notification.style.boxShadow = '0 0 40px rgba(255,71,87,0.6)';
+                }
+                notification.classList.add('show');
+            }
+            if (eclipseState !== 'none') {
+                if (newState !== 'none') {
+                    eclipseTimer = 150;
+                } else {
+                    eclipseTimer--;
+                    if (eclipseTimer <= 0) {
+                        eclipseState = 'none';
+                        notification.classList.remove('show');
+                        document.getElementById('sun-group').style.opacity = '1';
+                    }
+                }
+            }
+        }
+
+        // 统一重置速度按钮状态
+        function resetSpeedButtons() {
+            btnSpeed.innerText = "🚀 加速快进";
+            btnSpeed.style.background = "";
+            btnSpeed.style.boxShadow = "";
+
+            btnSlow.innerText = "🐢 慢速观察";
+            btnSlow.style.background = "";
+            btnSlow.style.boxShadow = "";
+        }
+
+        // 按钮交互逻辑
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            btnPlay.innerText = isPlaying ? "⏸️ 暂停时间" : "▶️ 播放时间";
+        }
+
+        function toggleSpeed() {
+            if (speedMultiplier === 3) {
+                // 如果当前是加速状态，则恢复常速
+                speedMultiplier = 1;
+                resetSpeedButtons();
+            } else {
+                // 切换到加速状态
+                speedMultiplier = 3;
+                resetSpeedButtons();
+                btnSpeed.innerText = "▶️ 恢复常速";
+                btnSpeed.style.background = "#ffb142";
+                btnSpeed.style.boxShadow = "0 4px 0 #cc8e35";
+            }
+        }
+
+        function toggleSlow() {
+            if (speedMultiplier === 0.2) {
+                // 如果当前是慢速状态，则恢复常速
+                speedMultiplier = 1;
+                resetSpeedButtons();
+            } else {
+                // 切换到慢速状态（速度变为原来的 1/5）
+                speedMultiplier = 0.2;
+                resetSpeedButtons();
+                btnSlow.innerText = "▶️ 恢复常速";
+                btnSlow.style.background = "#ffb142";
+                btnSlow.style.boxShadow = "0 4px 0 #cc8e35";
+            }
+        }
+
+        function toggleProportionMode() {
+            isRealProportion = !isRealProportion;
+            if (isRealProportion) {
+                // 真实模式（近似正圆，太阳在中心）
+                btnMode.innerText = "📐 教学夸张";
+                btnMode.style.background = "#ffb142";
+                btnMode.style.boxShadow = "0 4px 0 #cc8e35";
+
+                orbitRx = 280;
+                orbitRy = 270;
+                sunOffsetX = 0; // 太阳在正中心
+            } else {
+                // 教学夸张模式（扁平椭圆，表现开普勒定律）
+                btnMode.innerText = "📐 真实比例";
+                btnMode.style.background = "";
+                btnMode.style.boxShadow = "";
+
+                orbitRx = 280;
+                orbitRy = 120;
+                sunOffsetX = 120; // 太阳严重偏心
+            }
+            updateOrbitAndTrack();
+        }
+
+        // ===== 纬度选择器 =====
+        function onLatChange(val) {
+            observerLat = parseFloat(val);
+            const label = document.getElementById('fps-lat-label');
+            if (label) {
+                if (observerLat > 0) label.textContent = `北纬 ${observerLat}°`;
+                else if (observerLat < 0) label.textContent = `南纬 ${Math.abs(observerLat)}°`;
+                else label.textContent = `赤道 0°`;
+            }
+        }
+
+        // ===== 立竿见影：圭表模拟（望远镜 HUD 正午影长） =====
+        function updateGnomon(currentAngle) {
+            const declination = -23.5 * Math.cos(currentAngle);
+            const maxAlt = 90 - Math.abs(observerLat - declination);
+            const gnomonStatus = document.getElementById('gnomon-status');
+            if (!gnomonStatus) return;
+            if (maxAlt <= 0) {
+                gnomonStatus.innerHTML = '📏 正午影长：<span style="color:#4a90d9">极夜无影</span>';
+            } else if (maxAlt >= 90) {
+                gnomonStatus.innerHTML = '📏 正午影长：<span style="color:#ff6b81">0（太阳直射！）</span>';
+            } else {
+                const noonAltRad = maxAlt * Math.PI / 180;
+                const shadowRatio = (1 / Math.tan(noonAltRad)).toFixed(2);
+                gnomonStatus.innerHTML = `📏 正午影长：<span style="color:#FFD700">${shadowRatio} 倍杆高</span> (高度角 ${maxAlt.toFixed(1)}°)`;
+            }
+        }
+
+        // ===== 立竿见影：第一人称视角圭表动画 =====
+        function updateFpsGnomon(currentAlt) {
+            const shadowLine = document.getElementById('fps-shadow-line');
+            const shadowText = document.getElementById('fps-shadow-text');
+            const altArc = document.getElementById('fps-alt-arc');
+            const altText = document.getElementById('fps-alt-text');
+            const sunRay = document.getElementById('fps-sun-ray');
+            if (!shadowLine) return;
+
+            const poleBaseX = 150, poleBaseY = 120, poleTopY = 37;
+            const poleHeight = poleBaseY - poleTopY;
+
+            if (currentAlt <= 0) {
+                shadowLine.style.opacity = '0';
+                shadowText.textContent = '夜晚无影';
+                if (altArc) altArc.setAttribute('d', '');
+                if (altText) altText.textContent = '';
+                if (sunRay) sunRay.style.opacity = '0';
+                return;
+            }
+
+            shadowLine.style.opacity = '1';
+            if (sunRay) sunRay.style.opacity = '0.6';
+
+            const altRad = currentAlt * Math.PI / 180;
+            const shadowLen = Math.min(poleHeight / Math.tan(altRad), 130);
+
+            shadowLine.setAttribute('x2', poleBaseX + shadowLen);
+            shadowText.setAttribute('x', poleBaseX + shadowLen / 2);
+            const ratio = (1 / Math.tan(altRad)).toFixed(1);
+            shadowText.textContent = `影长: ${ratio}倍杆高`;
+
+            // 太阳光线从右上方射向杆顶
+            if (sunRay) {
+                const rayLen = 100;
+                const rayX = poleBaseX + rayLen * Math.cos(altRad);
+                const rayY = poleTopY - rayLen * Math.sin(altRad);
+                sunRay.setAttribute('x1', rayX);
+                sunRay.setAttribute('y1', rayY);
+                sunRay.setAttribute('x2', poleBaseX);
+                sunRay.setAttribute('y2', poleTopY);
+            }
+
+            // 高度角弧线标注
+            if (altArc && currentAlt > 2) {
+                const arcR = 30;
+                const endX = poleBaseX + arcR * Math.cos(altRad);
+                const endY = poleBaseY - arcR * Math.sin(altRad);
+                const largeArc = currentAlt > 90 ? 1 : 0;
+                altArc.setAttribute('d', `M ${poleBaseX + arcR} ${poleBaseY} A ${arcR} ${arcR} 0 ${largeArc} 1 ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+                if (altText) {
+                    altText.setAttribute('x', poleBaseX + arcR + 5);
+                    altText.setAttribute('y', poleBaseY - 5);
+                    altText.textContent = `${Math.floor(currentAlt)}°`;
+                }
+            }
+        }
+
+        // ===== 关键点快跳 =====
+        function jumpToFlashpoint(targetDeg, btnEl) {
+            lerpTarget = targetDeg * Math.PI / 180;
+            if (lerpTarget < 0) lerpTarget += Math.PI * 2;
+            isLerping = true;
+            if (!isPlaying) {
+                isPlaying = true;
+                btnPlay.innerText = "⏸️ 暂停时间";
+            }
+            document.querySelectorAll('.fp-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+        }
+
+        // 启动！
+        initZodiac();     // 初始化星座背景
+        initSolarTrack(); // 先把轨道刻度画好
+        animate();
+    </script>
 </body>
+
 </html>
